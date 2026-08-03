@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <title>手錶模式 | AI Health Platform</title>
+    <link rel="stylesheet" href="vendor/bootstrap-icons/bootstrap-icons.css">
+    <link rel="stylesheet" href="watch-mode.css">
+</head>
+<body>
+    <main class="watch-shell" aria-live="polite">
+        <header class="watch-header">
+            <div><small id="watch-greeting">您好</small><strong id="watch-user">健康夥伴</strong></div>
+            <time id="watch-clock">--:--</time>
+        </header>
+        <section class="watch-hero">
+            <span>今日健康分數</span><strong id="watch-score">--</strong><small>/ 100</small>
+        </section>
+        <section class="watch-cards">
+            <article class="watch-card primary"><i class="bi bi-heart-pulse-fill"></i><span>最新心率</span><strong><b id="watch-heart">--</b> bpm</strong></article>
+            <article class="watch-card"><i class="bi bi-person-walking"></i><span>今日步數</span><strong id="watch-steps">--</strong></article>
+            <article class="watch-card"><i class="bi bi-moon-stars-fill"></i><span>昨晚睡眠</span><strong><b id="watch-sleep">--</b> 小時</strong></article>
+            <article class="watch-card"><i class="bi bi-droplet-fill"></i><span>飲水進度</span><strong><b id="watch-water">--</b> ml</strong><progress id="watch-water-progress" max="2000" value="0"></progress></article>
+            <article class="watch-card"><i class="bi bi-stopwatch-fill"></i><span>今日運動</span><strong><b id="watch-exercise">--</b> 分鐘</strong></article>
+            <article class="watch-card secondary-info"><i class="bi bi-bell-fill"></i><span>最新提醒</span><p id="watch-reminder">目前沒有提醒</p></article>
+        </section>
+        <section class="watch-sync">
+            <span id="watch-sync-status">未連接</span><small id="watch-last-sync">尚未同步</small>
+            <button id="watch-sync-button"><i class="bi bi-arrow-repeat"></i> 一鍵同步</button>
+        </section>
+        <nav class="watch-actions" aria-label="快速操作">
+            <button id="watch-water-button"><i class="bi bi-cup-straw"></i><span>喝水</span></button>
+            <button id="watch-exercise-button"><i class="bi bi-check2-circle"></i><span>完成運動</span></button>
+            <button id="watch-reminder-button"><i class="bi bi-bell"></i><span>提醒</span></button>
+            <a href="./sync-history.html">同步紀錄</a>
+            <a href="app-user.html"><i class="bi bi-phone"></i><span>一般模式</span></a>
+        </nav>
+        <p id="watch-message" role="status"></p>
+    </main>
+    <script src="shared.js?v=20260730-watch"></script>
+    <script>window.state = state;</script>
+    <script src="device-services.js?v=20260730"></script>
+    <script src="./device-health-service.js"></script>
+    <script src="watch-mode.js?v=20260730"></script>
+</body>
+</html>
