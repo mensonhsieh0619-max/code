@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>AI Health Watch</title>
+    <link rel="stylesheet" href="./watch-lite.css">
+</head>
+<body class="watch-lite-page">
+    <main class="watch-lite-shell">
+        <header class="watch-lite-header">
+            <div>
+                <p class="watch-lite-eyebrow">AI Health Watch</p>
+                <h1 id="watch-lite-user-name">訪客模式</h1>
+            </div>
+            <time id="watch-lite-current-time" class="watch-lite-time">--:--:--</time>
+        </header>
+
+        <section class="watch-lite-metrics" aria-label="今日健康資訊">
+            <article class="watch-lite-card watch-lite-metric">
+                <span class="watch-lite-label">模擬心率</span>
+                <strong class="watch-lite-value"><span id="watch-lite-heart-rate">72</span><small> bpm</small></strong>
+            </article>
+            <article class="watch-lite-card watch-lite-metric">
+                <span class="watch-lite-label">模擬步數</span>
+                <strong class="watch-lite-value" id="watch-lite-steps">0</strong>
+            </article>
+            <article class="watch-lite-card watch-lite-metric">
+                <span class="watch-lite-label">模擬睡眠時間</span>
+                <strong class="watch-lite-value"><span id="watch-lite-sleep-hours">7</span><small> 小時</small></strong>
+            </article>
+            <article class="watch-lite-card watch-lite-metric">
+                <span class="watch-lite-label">今日飲水量</span>
+                <strong class="watch-lite-value"><span id="watch-lite-water-ml">0</span><small> ml</small></strong>
+            </article>
+            <article class="watch-lite-card watch-lite-metric">
+                <span class="watch-lite-label">今日運動時間</span>
+                <strong class="watch-lite-value"><span id="watch-lite-exercise-minutes">0</span><small> 分鐘</small></strong>
+            </article>
+        </section>
+
+        <section class="watch-lite-card watch-lite-update-status">
+            <span class="watch-lite-label">最後更新時間</span>
+            <strong id="watch-lite-updated-at">尚未更新</strong>
+        </section>
+
+        <p id="watch-lite-message" class="watch-lite-message" role="status" aria-live="polite"></p>
+
+        <footer class="watch-lite-footer">
+            <button id="watch-lite-update-button" class="watch-lite-button watch-lite-button-primary" type="button">更新模擬資料</button>
+            <a href="./watch-lite-sync-history.html">同步紀錄</a>
+            <a class="watch-lite-button watch-lite-button-secondary" href="./app-user.html">返回健康平台</a>
+        </footer>
+    </main>
+    <script src="./watch-lite.js"></script>
+</body>
+</html>

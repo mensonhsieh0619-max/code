@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FHIR Explorer｜AI Health Platform</title>
+    <link rel="stylesheet" href="./fhir-explorer.css">
+</head>
+<body>
+    <header class="fhir-explorer-header">
+        <a class="fhir-explorer-back" href="./app-user.html" aria-label="返回健康平台">← 返回健康平台</a>
+        <div>
+            <span class="fhir-explorer-eyebrow">AI Health Platform</span>
+            <h1>FHIR Explorer 視覺化中心</h1>
+            <p>以唯讀方式檢視目前瀏覽器中的 FHIR Resource、關聯及 JSON。</p>
+        </div>
+    </header>
+
+    <main class="fhir-explorer-main">
+        <div id="fhir-explorer-message" class="fhir-explorer-message" role="status" aria-live="polite" hidden></div>
+
+        <section aria-labelledby="fhir-explorer-overview-title">
+            <div class="fhir-explorer-section-heading">
+                <div><span>Overview</span><h2 id="fhir-explorer-overview-title">FHIR Resource 總覽</h2></div>
+                <button id="fhir-explorer-download-bundle" type="button">下載目前篩選後 Bundle</button>
+            </div>
+            <div id="fhir-explorer-stats" class="fhir-explorer-stats"></div>
+            <p class="fhir-explorer-disclaimer">此為平台內建基礎結構檢查，不等同於官方 FHIR Validator 驗證結果。</p>
+        </section>
+
+        <section class="fhir-explorer-card" aria-labelledby="fhir-explorer-types-title">
+            <div class="fhir-explorer-section-heading"><div><span>Resource Types</span><h2 id="fhir-explorer-types-title">Resource 類型統計</h2></div></div>
+            <div id="fhir-explorer-type-summary" class="fhir-explorer-type-summary"></div>
+        </section>
+
+        <section class="fhir-explorer-card" aria-labelledby="fhir-explorer-filter-title">
+            <div class="fhir-explorer-section-heading"><div><span>Search</span><h2 id="fhir-explorer-filter-title">搜尋與篩選</h2></div></div>
+            <div class="fhir-explorer-filters">
+                <label class="fhir-explorer-search">關鍵字搜尋<input id="fhir-explorer-search" type="search" placeholder="ID、類型、Patient、Device、Code、名稱"></label>
+                <label>Resource Type<select id="fhir-explorer-type-filter"></select></label>
+                <label>基礎檢查狀態<select id="fhir-explorer-status-filter"></select></label>
+                <label>Patient ID<select id="fhir-explorer-patient-filter"></select></label>
+                <label>Device ID<select id="fhir-explorer-device-filter"></select></label>
+                <button id="fhir-explorer-reset" type="button" class="fhir-explorer-secondary">清除篩選</button>
+            </div>
+        </section>
+
+        <section class="fhir-explorer-layout">
+            <div class="fhir-explorer-card fhir-explorer-list-panel" aria-labelledby="fhir-explorer-list-title">
+                <div class="fhir-explorer-section-heading"><div><span>Resources</span><h2 id="fhir-explorer-list-title">Resource 列表</h2></div><strong id="fhir-explorer-result-count"></strong></div>
+                <div id="fhir-explorer-list"></div>
+            </div>
+            <div class="fhir-explorer-card fhir-explorer-graph-panel" aria-labelledby="fhir-explorer-graph-title">
+                <div class="fhir-explorer-section-heading"><div><span>Relationships</span><h2 id="fhir-explorer-graph-title">Resource 關聯圖</h2></div></div>
+                <p class="fhir-explorer-hint">僅顯示實際 reference 可解析的連線；點擊節點查看詳情。</p>
+                <div id="fhir-explorer-graph" class="fhir-explorer-graph"></div>
+            </div>
+        </section>
+    </main>
+
+    <div id="fhir-explorer-drawer-backdrop" class="fhir-explorer-drawer-backdrop" hidden></div>
+    <aside id="fhir-explorer-drawer" class="fhir-explorer-drawer" aria-labelledby="fhir-explorer-detail-title" aria-hidden="true">
+        <div class="fhir-explorer-drawer-header">
+            <div><span id="fhir-explorer-detail-type"></span><h2 id="fhir-explorer-detail-title">Resource 詳細資料</h2></div>
+            <button id="fhir-explorer-close" type="button" class="fhir-explorer-icon-button" aria-label="關閉詳細資料">×</button>
+        </div>
+        <div id="fhir-explorer-detail-fields" class="fhir-explorer-detail-fields"></div>
+        <section class="fhir-explorer-json-section" aria-labelledby="fhir-explorer-json-title">
+            <div class="fhir-explorer-json-header">
+                <div><h3 id="fhir-explorer-json-title">JSON Viewer</h3><p id="fhir-explorer-json-meta"></p></div>
+                <div class="fhir-explorer-actions"><button id="fhir-explorer-copy" type="button" class="fhir-explorer-secondary">複製 JSON</button><button id="fhir-explorer-download" type="button">下載 JSON</button></div>
+            </div>
+            <details open><summary>展開／收合原始 JSON</summary><pre id="fhir-explorer-json" tabindex="0"></pre></details>
+        </section>
+    </aside>
+
+    <script src="./fhir-explorer.js"></script>
+</body>
+</html>

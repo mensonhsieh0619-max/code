@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>裝置同步紀錄</title>
+    <link rel="stylesheet" href="./sync-history.css">
+</head>
+<body class="sync-page">
+    <main class="sync-shell">
+        <header class="sync-header">
+            <div>
+                <p class="sync-eyebrow">DEVICE SYNC HISTORY</p>
+                <h1>裝置同步紀錄</h1>
+                <p>目前使用者：<strong id="sync-user-name">訪客模式</strong></p>
+            </div>
+            <nav class="sync-header-links" aria-label="返回連結">
+                <a class="sync-button sync-button-secondary" href="./watch.html">返回手錶模式</a>
+                <a class="sync-button sync-button-secondary" href="./app-user.html">返回健康平台</a>
+            </nav>
+        </header>
+
+        <p id="sync-message" class="sync-message" role="status" hidden></p>
+
+        <section class="sync-summary" aria-label="同步摘要">
+            <article class="sync-summary-card"><span>總紀錄數</span><strong id="sync-total-count">0</strong></article>
+            <article class="sync-summary-card"><span>成功紀錄數</span><strong id="sync-success-count">0</strong></article>
+            <article class="sync-summary-card"><span>失敗紀錄數</span><strong id="sync-failed-count">0</strong></article>
+            <article class="sync-summary-card sync-summary-time"><span>最近同步時間</span><strong id="sync-latest-time">尚未同步</strong></article>
+        </section>
+
+        <section class="sync-filter" aria-label="同步紀錄篩選">
+            <label>
+                <span>資料類型</span>
+                <select id="sync-type-filter">
+                    <option value="all">全部</option>
+                    <option value="heart-rate">心率</option>
+                    <option value="steps">步數</option>
+                    <option value="sleep-duration">睡眠時間</option>
+                    <option value="battery-level">裝置電量</option>
+                </select>
+            </label>
+            <label>
+                <span>同步狀態</span>
+                <select id="sync-status-filter">
+                    <option value="all">全部</option>
+                    <option value="success">同步成功</option>
+                    <option value="failed">同步失敗</option>
+                </select>
+            </label>
+            <label>
+                <span>裝置</span>
+                <select id="sync-device-filter">
+                    <option value="all">全部裝置</option>
+                </select>
+            </label>
+        </section>
+
+        <p id="sync-limit-message" class="sync-message sync-message-info" hidden>目前僅顯示最新 200 筆紀錄</p>
+        <section id="sync-list" class="sync-list" aria-label="同步紀錄列表"></section>
+
+        <section class="sync-danger-zone" aria-label="清除同步紀錄">
+            <button id="sync-clear-button" class="sync-button sync-button-danger" type="button">清除我的同步紀錄</button>
+            <div id="sync-confirm" class="sync-confirm" hidden>
+                <p>確定要清除目前使用者的全部同步紀錄嗎？</p>
+                <div>
+                    <button id="sync-confirm-clear" class="sync-button sync-button-danger" type="button">確認清除</button>
+                    <button id="sync-cancel-clear" class="sync-button sync-button-secondary" type="button">取消</button>
+                </div>
+            </div>
+        </section>
+    </main>
+    <script src="./device-health-service.js"></script>
+    <script src="./sync-history.js"></script>
+</body>
+</html>

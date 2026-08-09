@@ -1,0 +1,235 @@
+:root {
+    color-scheme: dark;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: #07111f;
+    color: #f8fafc;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    overflow-x: hidden;
+}
+
+.watch-lite-page {
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: linear-gradient(180deg, #07111f 0%, #10243d 100%);
+    color: #f8fafc;
+    overflow-y: auto;
+}
+
+.watch-lite-shell {
+    width: min(100%, 430px);
+    min-width: 0;
+    margin: 0 auto;
+    padding: max(16px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+}
+
+.watch-lite-header {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 16px;
+    overflow-wrap: anywhere;
+}
+
+.watch-lite-eyebrow {
+    margin: 0 0 4px;
+    color: #5eead4;
+    font-size: clamp(0.75rem, 5vw, 0.9rem);
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.watch-lite-header h1 {
+    margin: 0;
+    font-size: clamp(1.35rem, 10vw, 2rem);
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+}
+
+.watch-lite-time {
+    color: #fef08a;
+    font-size: clamp(1.4rem, 12vw, 2.25rem);
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.watch-lite-metrics {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+}
+
+.watch-lite-card {
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #34506f;
+    border-radius: 18px;
+    background: #132942;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 24%);
+    overflow-wrap: anywhere;
+}
+
+.watch-lite-metric {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.watch-lite-label {
+    color: #cbd5e1;
+    font-size: clamp(0.9rem, 6vw, 1rem);
+    font-weight: 650;
+}
+
+.watch-lite-value {
+    color: #ffffff;
+    font-size: clamp(1.75rem, 14vw, 2.6rem);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.05;
+    overflow-wrap: anywhere;
+}
+
+.watch-lite-value small {
+    color: #99f6e4;
+    font-size: 0.42em;
+    white-space: normal;
+}
+
+.watch-lite-update-status {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.watch-lite-update-status strong {
+    font-size: 1rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.watch-lite-message {
+    min-height: 1.5em;
+    margin: 12px 2px;
+    color: #86efac;
+    font-weight: 750;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.watch-lite-message[data-level="error"] {
+    color: #fecaca;
+}
+
+.watch-lite-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.watch-lite-button {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    border: 2px solid transparent;
+    border-radius: 14px;
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 800;
+    line-height: 1.25;
+    text-align: center;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.watch-lite-button-primary {
+    background: #2dd4bf;
+    color: #042f2e;
+}
+
+.watch-lite-button-primary:disabled {
+    background: #64748b;
+    color: #f8fafc;
+    cursor: wait;
+}
+
+.watch-lite-button-secondary {
+    border-color: #93c5fd;
+    background: #172f4d;
+    color: #ffffff;
+}
+
+.watch-lite-button:focus-visible {
+    outline: 3px solid #fef08a;
+    outline-offset: 2px;
+}
+
+@media (min-width: 500px) {
+    .watch-lite-shell {
+        padding: 28px 20px;
+    }
+}
+
+@media (max-width: 220px) {
+    .watch-lite-shell {
+        padding-right: 8px;
+        padding-left: 8px;
+    }
+
+    .watch-lite-card {
+        padding: 12px 10px;
+        border-radius: 14px;
+    }
+
+    .watch-lite-button {
+        padding-right: 8px;
+        padding-left: 8px;
+        font-size: 0.9rem;
+    }
+}
+
+.watch-lite-page {
+    line-height: 1.6;
+}
+
+.watch-lite-header h1,
+.watch-lite-card :is(.watch-lite-label, .watch-lite-value),
+.watch-lite-update-status strong,
+.watch-lite-message {
+    word-break: keep-all;
+    overflow-wrap: break-word;
+}
+
+.watch-lite-button {
+    font-size: clamp(0.875rem, 3.5vw, 1rem);
+    line-height: 1.3;
+}
+
+@media (max-width: 220px) {
+    .watch-lite-header h1 {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .watch-lite-value {
+        font-size: clamp(1.65rem, 14vw, 2rem);
+    }
+}
