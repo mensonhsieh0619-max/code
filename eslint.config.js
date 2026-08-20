@@ -3,7 +3,7 @@
 // Does not affect the app itself: it still runs by opening index.html directly.
 module.exports = [
     {
-        files: ["shared.js"],
+        files: ["js/shared.js"],
         languageOptions: {
             ecmaVersion: 2022,
             sourceType: "script",

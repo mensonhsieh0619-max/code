@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <link rel="icon" href="assets/icon-192.png" />
+    <title>健康洞察</title>
+    <link rel="stylesheet" href="./css/health-insights.css">
+</head>
+<body class="insights-page">
+    <main class="insights-shell">
+        <header class="insights-header">
+            <div>
+                <p class="insights-eyebrow">HEALTH INSIGHTS</p>
+                <h1>健康洞察</h1>
+                <p>目前登入使用者：<strong id="insights-user">訪客模式</strong></p>
+            </div>
+            <nav class="insights-nav" aria-label="返回連結">
+                <a href="./watch.html">返回手錶模式</a>
+                <a href="./sync-history.html">同步紀錄</a>
+            </nav>
+        </header>
+
+        <p id="insights-message" class="insights-message" role="status" hidden></p>
+
+        <section class="insights-overview" aria-label="今日健康摘要">
+            <article class="insights-score-card">
+                <span>今日健康分數</span>
+                <strong><b id="insights-score">0</b><small>/100</small></strong>
+                <em id="insights-status">Need Attention</em>
+            </article>
+            <article class="insights-summary-card">
+                <span>最近同步時間</span>
+                <strong id="insights-latest-sync">尚未同步</strong>
+            </article>
+            <article class="insights-summary-card">
+                <span>今日同步次數</span>
+                <strong id="insights-sync-count">0</strong>
+            </article>
+        </section>
+
+        <section class="insights-section" aria-labelledby="insights-advice-title">
+            <div class="insights-section-heading">
+                <h2 id="insights-advice-title">健康建議</h2>
+                <p>依今日裝置資料規則產生，不使用 AI。</p>
+            </div>
+            <ul id="insights-advice" class="insights-advice"></ul>
+        </section>
+
+        <section class="insights-section" aria-labelledby="insights-latest-title">
+            <div class="insights-section-heading">
+                <h2 id="insights-latest-title">最新資料</h2>
+                <p id="insights-last-update">最後更新：尚未同步</p>
+            </div>
+            <div class="insights-latest-grid">
+                <article class="insights-metric"><span>心率</span><strong id="insights-heart">--</strong><small>bpm</small></article>
+                <article class="insights-metric"><span>步數</span><strong id="insights-steps">--</strong><small>步</small></article>
+                <article class="insights-metric"><span>睡眠</span><strong id="insights-sleep">--</strong><small>小時</small></article>
+                <article class="insights-metric"><span>Battery</span><strong id="insights-battery">--</strong><small>%</small></article>
+            </div>
+        </section>
+
+        <section class="insights-section" aria-labelledby="insights-statistics-title">
+            <div class="insights-section-heading">
+                <h2 id="insights-statistics-title">今日統計</h2>
+            </div>
+            <div class="insights-statistics">
+                <article><span>同步次數</span><strong id="insights-stat-sync">0</strong></article>
+                <article><span>成功率</span><strong id="insights-success-rate">0%</strong></article>
+                <article><span>平均心率</span><strong id="insights-average-heart">0 bpm</strong></article>
+                <article><span>平均睡眠</span><strong id="insights-average-sleep">0 小時</strong></article>
+                <article><span>總步數</span><strong id="insights-total-steps">0 步</strong></article>
+            </div>
+        </section>
+
+        <section class="insights-charts" aria-label="最近七次健康資料圖表">
+            <article class="insights-chart-card">
+                <h2>心率折線圖</h2>
+                <p>最近 7 次</p>
+                <div id="insights-heart-chart" class="insights-chart"></div>
+            </article>
+            <article class="insights-chart-card">
+                <h2>步數柱狀圖</h2>
+                <p>最近 7 次</p>
+                <div id="insights-steps-chart" class="insights-chart"></div>
+            </article>
+            <article class="insights-chart-card">
+                <h2>睡眠柱狀圖</h2>
+                <p>最近 7 次</p>
+                <div id="insights-sleep-chart" class="insights-chart"></div>
+            </article>
+        </section>
+    </main>
+    <script src="js/api-client.js?v=20260820"></script>
+    <script src="./js/device-health-service.js"></script>
+    <script src="./js/health-insights.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+node_modules/
+
+# 執行期資料：由 server/seed.js 自動產生，不進版控
+server/data/db.json
+server/data/db.json.tmp
+server/data/backups/
+
+.DS_Store
+Thumbs.db
+
+# API 金鑰：絕對不能進版控
+# 用萬用字元涵蓋 .env.bak / .env.local / .env.old 這類手動備份，
+# 只有 .env.example（範本，不含真實金鑰）例外放行。
+.env
+.env.*
+!.env.example

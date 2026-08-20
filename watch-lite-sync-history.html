@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <link rel="icon" href="assets/icon-192.png" />
+    <title>Watch Lite 同步紀錄</title>
+    <link rel="stylesheet" href="./css/watch-lite-sync-history.css">
+</head>
+<body class="watch-lite-sync-page">
+    <main class="watch-lite-sync-shell">
+        <header class="watch-lite-sync-header">
+            <p class="watch-lite-sync-eyebrow">AI Health Watch</p>
+            <h1>Watch Lite 同步紀錄</h1>
+            <p>目前使用者：<strong id="watch-lite-sync-user-name">訪客模式</strong></p>
+        </header>
+
+        <section class="watch-lite-sync-summary" aria-label="同步摘要">
+            <article class="watch-lite-sync-card"><span>總同步次數</span><strong id="watch-lite-sync-total">0</strong></article>
+            <article class="watch-lite-sync-card"><span>最近同步時間</span><strong id="watch-lite-sync-latest-time">尚未同步</strong></article>
+            <article class="watch-lite-sync-card"><span>平均心率</span><strong><span id="watch-lite-sync-average-heart">0</span> bpm</strong></article>
+            <article class="watch-lite-sync-card"><span>平均睡眠</span><strong><span id="watch-lite-sync-average-sleep">0</span> 小時</strong></article>
+            <article class="watch-lite-sync-card"><span>最新步數</span><strong id="watch-lite-sync-latest-steps">0</strong></article>
+            <article class="watch-lite-sync-card"><span>最新飲水量</span><strong><span id="watch-lite-sync-latest-water">0</span> ml</strong></article>
+            <article class="watch-lite-sync-card"><span>最新運動時間</span><strong><span id="watch-lite-sync-latest-exercise">0</span> 分鐘</strong></article>
+        </section>
+
+        <section class="watch-lite-sync-history-section" aria-labelledby="watch-lite-sync-list-title">
+            <h2 id="watch-lite-sync-list-title">同步紀錄列表</h2>
+            <div id="watch-lite-sync-list" class="watch-lite-sync-list"></div>
+        </section>
+
+        <p id="watch-lite-sync-message" class="watch-lite-sync-message" role="status" aria-live="polite"></p>
+
+        <section class="watch-lite-sync-clear-section">
+            <button id="watch-lite-sync-clear-button" class="watch-lite-sync-button watch-lite-sync-button-danger" type="button">清除我的同步紀錄</button>
+            <div id="watch-lite-sync-confirm" class="watch-lite-sync-confirm" hidden>
+                <p>確定要清除目前使用者的全部同步紀錄嗎？</p>
+                <div class="watch-lite-sync-confirm-actions">
+                    <button id="watch-lite-sync-confirm-clear" class="watch-lite-sync-button watch-lite-sync-button-danger" type="button">確認清除</button>
+                    <button id="watch-lite-sync-cancel-clear" class="watch-lite-sync-button watch-lite-sync-button-secondary" type="button">取消</button>
+                </div>
+            </div>
+        </section>
+
+        <footer class="watch-lite-sync-footer">
+            <a class="watch-lite-sync-button watch-lite-sync-button-primary" href="./watch-lite.html">返回手錶模式</a>
+            <a class="watch-lite-sync-button watch-lite-sync-button-secondary" href="./app-user.html">返回健康平台</a>
+        </footer>
+    </main>
+    <script src="js/api-client.js?v=20260820"></script>
+    <script src="./js/watch-lite-sync-history.js"></script>
+</body>
+</html>

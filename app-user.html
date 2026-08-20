@@ -3,11 +3,12 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="assets/icon-192.png" />
     <title>使用者 | AI Health Platform</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="vendor/bootstrap-icons/bootstrap-icons.css" />
     <link rel="manifest" href="manifest.json" />
     <meta name="theme-color" content="#0f766e" />
@@ -61,6 +62,7 @@
             <button class="nav-btn" data-section="share-section" onclick="showSection('share-section')"><i class="bi bi-share-fill"></i> 授權分享</button>
             <button class="nav-btn" data-section="profile-section" onclick="showSection('profile-section')"><i class="bi bi-person-gear"></i> 個人資料設定</button>
             <button class="nav-btn" data-section="health-report-section" onclick="showSection('health-report-section')"><i class="bi bi-file-earmark-pdf"></i> 健康報告下載</button>
+            <a href="./watch-lite.html" class="nav-btn">⌚ 手錶</a>
         </div>
         <div class="nav-right">
             <button class="nav-notif-btn dark-mode-toggle" onclick="toggleDarkMode()" title="切換深色模式" aria-label="切換深色模式" aria-pressed="false"><i class="bi bi-moon-stars-fill"></i></button>
@@ -399,11 +401,12 @@
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-    <link rel="stylesheet" href="professional-collaboration.css?v=20260729" />
-    <link rel="stylesheet" href="evidence-health-ai.css?v=20260729" />
-    <script src="shared.js?v=20260710-role-rebuild"></script>
-    <script src="professional-collaboration.js?v=20260729"></script>
-    <script src="evidence-health-ai.js?v=20260729"></script>
+    <link rel="stylesheet" href="css/professional-collaboration.css?v=20260729" />
+    <link rel="stylesheet" href="css/evidence-health-ai.css?v=20260729" />
+    <script src="js/api-client.js?v=20260820"></script>
+    <script src="js/shared.js?v=20260710-role-rebuild"></script>
+    <script src="js/professional-collaboration.js?v=20260729"></script>
+    <script src="js/evidence-health-ai.js?v=20260729"></script>
     <script>
         (async function () {
             await initDefaultAccounts();
