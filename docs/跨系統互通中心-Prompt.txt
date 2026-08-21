@@ -1,0 +1,633 @@
+====================================================================
+AI Health Platform — 跨系統互通中心 (FHIR Interoperability Gateway)
+擴增功能實作 Prompt
+產生日期：2026-08-21
+用途：依此規格為現有平台新增「跨系統互通」能力，讓平台從「一個健康 App」
+      升級為「一個能與外部 FHIR 系統雙向互通、且互通行為受同意與稽核約束
+      的互通節點」。
+狀態：尚未實作。本文件為完整規格，可直接作為實作依據。
+====================================================================
+
+
+────────────────────────────────────────────────────────────────
+【專案背景】
+────────────────────────────────────────────────────────────────
+
+這是一個 FHIR 健康競賽的示範平台，Express + JSON 檔案資料庫後端 + 純前端
+（無框架、無建置步驟），共 4 個角色頁面（使用者／教練／營養師／管理員）
++ 1 個登入頁 index.html。
+
+前端核心引擎是 `js/shared.js`（帳號、健康資料、AI 分析、FHIR Bundle 產生、
+授權機制、圖表、通知），資料同步層是 `js/api-client.js`（`window.HealthDB`）。
+
+平台目前已具備、而且是這次擴增要「站在上面」的三個既有能力：
+
+1. **逐欄位授權機制**：使用者建立授權時勾選資料範圍（血壓／體重／BMI／心率／
+   步數／運動紀錄），教練與營養師只能看到被明確勾選的欄位。
+   實作在 `getAuthorizationsByRole(role)`、`isAuthorizationValid(auth)`、
+   `authAllows(auth, scope)`。**這是整個平台的核心賣點，任何擴增都不能繞過它。**
+
+2. **存證與稽核**：`state.blockchainLogs`（授權存證雜湊）、`state.auditLogs`。
+
+3. **FHIR 產生與驗證**：`generateFHIRBundle(accountId)` 產出 Bundle、
+   `validateFHIRBundle()` 做前端驗證、`fhir-explorer.html` 瀏覽資源、
+   管理員端「FHIR 驗證中心」可對 HAPI FHIR Server 做連線／上傳／讀取展示。
+
+
+────────────────────────────────────────────────────────────────
+【這個功能要解決什麼問題】（先讀懂動機，再看規格）
+────────────────────────────────────────────────────────────────
+
+FHIR 這個標準存在的唯一理由是「互通」。但一場 FHIR 競賽裡，每一組作品都是
+一座孤島：各自產生自己的 Bundle、各自上傳到 HAPI Server、各自在自己的畫面上
+顯示自己的資料。沒有人真的示範「兩個不同系統之間的資料交換」。
+
+**本平台是四角色架構，天生就是一個「協作與授權」的平台，而不是一個
+單一功能的工具。** 這個結構上的優勢，只有在展示「外部系統的資料可以進來、
+本平台的資料可以在同意的前提下出去」時才會被完整看見。
+
+所以這個擴增功能的目標不是「多一個頁面」，而是要讓整個作品的定位改變：
+
+    從「第 N 個健康資料 App」
+    變成「一個能承接其他健康系統資料、並依使用者同意對外提供資料的互通平台」。
+
+實作完成後，作品應該能夠具體宣稱：
+
+- 平台能接收外部 FHIR 系統輸出的 Bundle，正規化後納入使用者的健康時間軸；
+- 平台能接收外部系統開立的處方（ServiceRequest），由使用者執行後，
+  以 Procedure + Observation 回報執行結果，形成閉環；
+- 平台能接收外部系統的臨床警示（DetectedIssue），呈現在使用者的健康摘要；
+- 平台對外提供符合 FHIR 規範的唯讀 API 與 CapabilityStatement，
+  且每一次對外讀取都必須通過 Consent 檢查並留下 AuditEvent 稽核紀錄。
+
+
+────────────────────────────────────────────────────────────────
+【重要的表達原則 — 這一條是硬性要求】
+────────────────────────────────────────────────────────────────
+
+**任何程式碼、UI 文字、示範資料、文件、註解，都不得指名任何其他參賽隊伍或
+其作品名稱。**
+
+所有外部系統一律以「類型」描述，例如：
+
+  ✅「外部運動評估系統」「外部復健資訊系統」「外部用藥安全系統」
+  ✅「Partner System A / B / C」
+  ❌ 任何隊名、作品名、學校名
+
+理由有三：
+1. 指名他隊在正式文件與程式碼中不專業，且未經對方同意；
+2. 用「類型」描述反而更強，因為它宣稱的是「任何符合這個類型的系統都能接」，
+   而不是「我們特別接了某一家」；
+3. 簡報時口頭連結對應關係即可，不需要寫進交付物。
+
+
+────────────────────────────────────────────────────────────────
+【必須沿用、不要重新定義的既有基礎建設】
+────────────────────────────────────────────────────────────────
+
+### 前端可直接呼叫的既有函式（不要重新宣告同名函式）
+
+- `getCurrentRole()`、`currentAccount()`、`activeUserId()`
+- `loadState()` / `saveState()` / `setState(next)`
+  → **所有 state 寫入都必須經由 `saveState()`**，同步層會自動算差異送出，
+    不需要自己寫任何上傳邏輯。**絕對不要寫 `state = ...`，一律用 `setState()`。**
+- `escapeHTML(str)` — 任何寫進 innerHTML 的字串都必須先過這個函式（硬性驗收項目）
+- `nowText()` — 產生 `YYYY-MM-DD HH:mm` 格式時間字串
+- `uid(prefix)` — 產生新紀錄 ID
+- `setHTML(id, html)`、`kpi(title, value, caption)`、`showSection(id)`、`showToast(msg)`
+- `getAuthorizationsByRole(role)`、`isAuthorizationValid(auth)`、
+  `authAllows(auth, scope)`、`authPatientId(auth)`、`myAuthorizedPatients(role)`
+- `addNotification(title, message, type, level, relatedSection, sourceId)`
+  （生效版本在 shared.js 第 4165 行；舊式 3 參數呼叫也相容，新程式碼請用新簽名）
+- `addBlockchainLog(source, event, token)`
+- `generateFHIRBundle(accountId)`
+- `recordsByAccount(patientId)`、`latestRecord(patientId)`
+
+### 後端既有結構
+
+- `server/server.js` — Express app，同時提供 `/api/*` 與靜態檔托管（同源，無 CORS 問題）
+- `server/db.js` — JSON 資料庫引擎（原子寫入、寫入佇列、自動備份），
+  透過 `db.snapshot()` 讀、`db.applyOps(ops)` 寫
+- `server/schema.js` — **資料綱要的單一事實來源**
+- `server/ai.js` — OpenAI 代理（金鑰只在 `.env`，永遠不進 `js/`）
+
+### 絕對不能違反的既有規則（出自 docs/CLAUDE.md）
+
+1. `js/api-client.js` **必須是每一頁的第一支本地 script**。
+2. `server/schema.js` 的 `COLLECTIONS` 清單，在 `js/api-client.js` 檔案頂端
+   有一份**鏡像副本**（第 27-34 行左右）。**兩邊必須同時更新，漏掉任何一邊，
+   新集合就不會同步。**
+3. `state.history` 是 `state.healthRecords` 的別名；替換 `healthRecords` 陣列時
+   必須同時設定 `state.history`。
+4. 不要在第一次成功 pull 之前 push（`window.__backendReconciled` 已處理）。
+5. 登入身分等 `SESSION_ONLY` 欄位永遠不上傳伺服器。
+6. HTML 檔案一律留在專案根目錄，不要移進子資料夾。
+
+
+────────────────────────────────────────────────────────────────
+【核心概念：三個互通方向】
+────────────────────────────────────────────────────────────────
+
+    ┌──────────────────┐                    ┌──────────────────────┐
+    │  外部 FHIR 系統   │ ──① Inbound──▶     │                      │
+    │                  │   匯入 Bundle       │   AI Health          │
+    │  · 運動評估系統   │                    │   Platform           │
+    │  · 復健資訊系統   │ ──② 處方 ──▶       │                      │
+    │  · 用藥安全系統   │ ◀── 執行回報 ──    │   ┌────────────────┐ │
+    │                  │                    │   │ Consent 同意閘  │ │
+    │                  │ ◀──③ Outbound──    │   │ AuditEvent 稽核 │ │
+    │                  │   依同意讀取        │   └────────────────┘ │
+    └──────────────────┘                    └──────────────────────┘
+
+### ① Inbound —— 接收外部量測資料
+外部系統輸出 FHIR Bundle（內含 Observation）→ 平台匯入 → 驗證 → 正規化 →
+納入該使用者的健康時間軸 → **經過既有授權過濾後**顯示給教練／營養師。
+
+### ② Closed Loop —— 處方閉環
+外部系統開立 ServiceRequest（例如一份運動或復健處方）→ 平台收下並顯示為
+使用者的待辦 → 使用者標記執行 → 平台產生 `Procedure`（`basedOn` 指回原
+ServiceRequest）+ 對應 `Observation` → 匯出回報 Bundle。
+
+**`Procedure.basedOn` 這個欄位就是「閉環」在 FHIR 裡的具體證據，
+是這整個功能技術上最值得展示的一行。**
+
+### ③ Outbound —— 依同意對外提供
+平台提供唯讀 FHIR 端點 + `CapabilityStatement`。外部系統讀取任何資源前，
+平台必須先檢查該存取是否被有效 Consent 允許；未授權回 403 + `OperationOutcome`；
+每一次讀取（無論成功或拒絕）都寫入 AuditEvent 稽核紀錄。
+
+
+────────────────────────────────────────────────────────────────
+【FHIR 資源盤點：這個功能會讓作品從 6 種資源增加到 15 種】
+────────────────────────────────────────────────────────────────
+
+現況已使用：Patient、Observation、Practitioner、Device、
+            QuestionnaireResponse、Bundle　（6 種）
+
+本次新增：
+  Consent            使用者授權的標準化表示（取代自製 authorizations 的對外表達）
+  Provenance         每筆資料的來源追溯（來自哪個外部系統、依據哪份 Consent）
+  AuditEvent         每一次對外存取的稽核紀錄
+  ServiceRequest     外部系統開立的處方
+  Procedure          使用者執行處方後的回報（basedOn → ServiceRequest）
+  DetectedIssue      外部系統送來的臨床警示
+  CapabilityStatement 平台對外的能力宣告
+  OperationOutcome   標準錯誤回應
+  Organization       外部系統的機構識別
+
+**重要：不要刪除或改寫既有的 `state.authorizations` / `blockchainLogs` /
+`auditLogs`。** 這次是「在既有資料之上，多產生一層標準 FHIR 表達」，
+不是遷移。既有四個角色頁面的行為必須完全不受影響。
+
+
+────────────────────────────────────────────────────────────────
+【後端規格】
+────────────────────────────────────────────────────────────────
+
+### A. server/schema.js 新增集合
+
+在 `COLLECTIONS` 陣列末端加入（並附中文註解，維持既有註解風格）：
+
+```js
+"externalSystems",   // 已註冊的外部互通系統
+"interopInbox",      // 收進來的外部資源（原始 + 正規化結果 + 處理狀態）
+"serviceRequests",   // 外部開立的處方（FHIR ServiceRequest）
+"procedures",        // 使用者執行回報（FHIR Procedure）
+"detectedIssues",    // 外部送來的臨床警示（FHIR DetectedIssue）
+"interopLogs"        // 互通稽核（AuditEvent 語意：誰、何時、哪個方向、依據哪份 Consent）
+```
+
+**同時更新 `js/api-client.js` 頂端的鏡像 COLLECTIONS 清單。兩邊不一致 = 新資料不會同步。**
+
+各集合的資料形狀：
+
+```js
+externalSystems: {
+  id, name,              // 例如 "Partner System A"
+  kind,                  // "motion-assessment" | "rehabilitation" | "medication-safety"
+  organizationName,      // 對應 FHIR Organization.name
+  baseUrl,               // 對外宣告的 FHIR base（展示用，不需真的連線）
+  status,                // "active" | "revoked"
+  allowedScopes: [],     // 這個系統被允許讀取的資料範圍（與授權 checkbox value 同一套字串）
+  registeredAt
+}
+
+interopInbox: {
+  id, sourceSystemId, patientId,
+  resourceType,          // "Observation" | "ServiceRequest" | "DetectedIssue"
+  rawResource,           // 原始 FHIR JSON（原封不動保留，這是 Provenance 的依據）
+  normalized,            // 正規化後對應到平台欄位的結果（可為 null）
+  validation,            // { status: "valid"|"warning"|"error", messages: [] }
+  status,                // "pending" | "accepted" | "rejected"
+  receivedAt
+}
+
+serviceRequests: {
+  id, sourceSystemId, patientId,
+  code, display,         // 處方內容的編碼與顯示名稱
+  intent,                // "order" | "plan"
+  category,              // 例如 "exercise" | "rehabilitation"
+  occurrenceText,        // 例如 "每週 3 次，持續 4 週"
+  note, authoredOn,
+  status                 // "active" | "completed" | "revoked"
+}
+
+procedures: {
+  id, basedOn,           // → serviceRequests.id（閉環的關鍵欄位）
+  patientId, code, display,
+  performedDateTime, outcome, note,
+  reportedAt
+}
+
+detectedIssues: {
+  id, sourceSystemId, patientId,
+  severity,              // "high" | "moderate" | "low"
+  code, display, detail,
+  mitigation, identifiedDateTime,
+  status                 // "preliminary" | "final" | "mitigated"
+}
+
+interopLogs: {
+  id, direction,         // "inbound" | "outbound"
+  action,                // "C" | "R" | "U" | "D"（對齊 AuditEvent.action）
+  actorSystemId, actorName,
+  patientId, resourceType, resourceId,
+  consentId,             // 依據哪一份同意（outbound 必填）
+  outcome,               // "0" 成功 / "4" 次要失敗 / "8" 嚴重失敗（對齊 AuditEvent.outcome）
+  outcomeDesc, recorded
+}
+```
+
+### B. 新增 server/interop.js
+
+新建一支模組，與 `server/ai.js` 同層級，負責所有互通邏輯。
+**不要把這些邏輯塞進 `server/server.js`，那支檔案只做路由與托管。**
+
+必須實作的函式：
+
+1. `toConsent(authorization, accounts)` — 把既有 authorization 轉成 FHIR R4 Consent
+2. `toProvenance(inboxItem, externalSystem)` — 產生 Provenance
+3. `toAuditEvent(interopLog)` — 產生 AuditEvent
+4. `capabilityStatement()` — 產生 CapabilityStatement
+5. `operationOutcome(severity, code, diagnostics)` — 產生標準錯誤回應
+6. `validateIncomingBundle(bundle)` — 驗證外部 Bundle，回傳
+   `{ status, messages[], resources[] }`
+7. `normalizeObservation(observation)` — 把外部 Observation 對應到平台欄位
+8. `consentAllows(consent, actorSystemId, scope)` — 同意閘核心判斷
+
+### C. authorizations → FHIR R4 Consent 欄位對應
+
+```
+平台既有欄位                    FHIR R4 Consent
+──────────────────────────────────────────────────────────────────
+id                            → Consent.id
+（固定值）                     → Consent.status = "active" | "inactive"
+（固定值）                     → Consent.scope = patient-privacy
+                                 system: http://terminology.hl7.org/CodeSystem/consentscope
+（固定值）                     → Consent.category = LOINC 59284-0 (Consent Document)
+patientId                     → Consent.patient.reference = "Patient/{patientId}"
+createdAt                     → Consent.dateTime（轉成 ISO 8601）
+targetRole / targetName       → Consent.provision.actor[0].role（角色代碼）
+                                 Consent.provision.actor[0].reference（Practitioner 參照）
+（固定值）                     → Consent.provision.type = "permit"
+expiredAt / duration          → Consent.provision.period.end
+                                 「永久授權」時省略 period.end（不要填假日期）
+dataScopes[]                  → Consent.provision.data[] 逐項展開，或以
+                                 Consent.provision.code[] 表示資料範圍
+hash                          → Consent.meta 上的 extension（保留原有區塊鏈存證雜湊）
+```
+
+**注意事項：**
+- `isAuthorizationValid()` 已處理「有效／已生效／active」三種狀態字串
+  與 `expiredAt` / `expiresAt` / `endDate` 三種到期欄位名，
+  **轉換 Consent 時直接呼叫它，不要自己重寫過期判斷邏輯。**
+- 「永久授權」在平台裡是字串 `"永久授權"`，轉 Consent 時是「省略 period.end」，
+  不是填一個 2099 年的假日期。
+- 上述 `scope` / `category` 的 system 與 code 請在實作時對照
+  FHIR R4 規範（hl7.org/fhir/R4/consent.html）確認，不要憑印象填。
+
+### D. 新增 API 端點
+
+在 `server/server.js` 註冊（實作放 `interop.js`），一律放在靜態檔托管之前：
+
+```
+GET  /api/fhir/metadata
+     → CapabilityStatement。這是 FHIR 規範定義的標準探索端點。
+
+GET  /api/fhir/Consent?patient={id}
+     → 把該使用者的 authorizations 即時轉成 Consent Bundle（searchset）
+
+GET  /api/fhir/Patient/{id}?actor={systemId}
+GET  /api/fhir/Observation?patient={id}&actor={systemId}&code={loinc}
+     → 依 Consent 過濾後回傳。未授權 → 403 + OperationOutcome。
+     → 無論成功或拒絕，都必須寫入 interopLogs。
+
+GET  /api/fhir/AuditEvent?patient={id}
+     → 把 interopLogs 轉成 AuditEvent Bundle
+
+POST /api/interop/import
+     body: { systemId, bundle }
+     → 驗證 → 拆解資源 → 寫入 interopInbox（status: "pending"）
+     → 回傳 { accepted, rejected, items[] }
+     → 這個端點只負責「收下並驗證」，不直接寫進 healthRecords。
+       採納與否由使用者在前端決定（見前端規格）。
+
+POST /api/interop/export
+     body: { patientId, procedureIds[] }
+     → 產生回報用的 transaction Bundle（Procedure + Observation + Provenance）
+```
+
+**存取控制鐵律：**
+`/api/fhir/*` 的每一個讀取端點，回傳任何一筆病人資料之前，都必須：
+1. 用 `actor` 參數找到對應的 `externalSystems` 記錄，不存在或 `status !== "active"` → 403；
+2. 找出該 patient 給該 actor 的有效 Consent，沒有 → 403；
+3. 逐欄位檢查 `consentAllows()`，未被同意的欄位**直接不放進回應**，
+   不要放 null、不要放 "--"、不要放遮罩字串；
+4. 寫入 interopLogs。
+
+被拒絕時的回應必須是標準 `OperationOutcome`，不是 `{ error: "..." }`：
+
+```json
+{
+  "resourceType": "OperationOutcome",
+  "issue": [{
+    "severity": "error",
+    "code": "forbidden",
+    "diagnostics": "No active Consent permits this actor to read the requested scope."
+  }]
+}
+```
+
+
+────────────────────────────────────────────────────────────────
+【前端規格】
+────────────────────────────────────────────────────────────────
+
+### 1. 管理員端 —— 新增「跨系統互通中心」
+
+`app-admin.html` 導覽目前是 7 個入口。**新增 1 個，不要拆成多個。**
+放在「FHIR 驗證中心」之後：
+
+  跨系統互通 → `interop-section`
+
+頁面內容（單一頁，四張卡片由上到下）：
+
+**卡片 1｜互通拓樸圖**
+用純 CSS 畫的流程圖，沿用既有 `.fhir-flow-node` / `.fhir-flow-arrow` 樣式
+（管理員端 FHIR 驗證中心已有這組樣式，直接沿用，不要另外寫一套）。
+呈現三個方向：Inbound / Closed Loop / Outbound。
+
+**卡片 2｜外部系統註冊**
+- 表單：系統名稱、系統類型（下拉：運動評估／復健資訊／用藥安全）、
+  機構名稱、Base URL、允許讀取的資料範圍（checkbox，**value 必須與使用者端
+  「授權分享」頁的 checkbox value 完全一致**：血壓／體重／BMI／心率／步數／運動紀錄）
+- 已註冊系統列表，含「停用／啟用」按鈕（寫 `externalSystems[].status`）
+
+**卡片 3｜匯入外部 Bundle**
+- 兩種輸入方式：貼上 JSON 的 textarea，以及「載入示範資料」下拉
+  （讀取 `assets/interop/` 底下的三份示範檔）
+- 「驗證並匯入」按鈕 → `POST /api/interop/import`
+- 匯入結果表格：資源型別、對象、驗證狀態（Valid / Warning / Error）、訊息
+- 驗證狀態徽章沿用 `fhir-explorer.js` 的 `STATUS_LABELS` 詞彙
+  （Valid / Warning / Error / 尚未驗證），不要另外發明一套詞
+
+**卡片 4｜互通稽核紀錄**
+- `interopLogs` 列表：時間、方向（Inbound/Outbound 用不同顏色標籤）、
+  動作、外部系統、對象、資源、依據的 Consent、結果
+- 每列可展開看對應的 AuditEvent JSON（沿用 `.code-block` 樣式）
+- 「對外端點測試台」：三個按鈕分別打 `/api/fhir/metadata`、
+  `/api/fhir/Consent?patient=...`、`/api/fhir/Observation?patient=...&actor=...`，
+  結果顯示在下方 `<pre>`。**必須包含一個「模擬未授權存取」按鈕，
+  展示回傳 403 + OperationOutcome** —— 這是整個功能最有說服力的一個示範動作，
+  因為它證明同意閘真的在擋，不是裝飾。
+
+### 2. 使用者端 —— 新增「互通資料」
+
+`app-user.html` 目前 9 個入口。**新增 1 個**，放在「授權分享」之後：
+
+  互通資料 → `interop-user-section`
+
+三個區塊（同一頁，不要拆成三個導覽項目）：
+
+**區塊 A｜外部資料待採納**
+`interopInbox` 中 `status === "pending"` 且 `patientId` 為本人的項目。
+每筆顯示：來源系統、資源型別、量測內容與數值、驗證狀態、時間。
+兩個按鈕：「採納」→ 正規化後併入 `state.healthRecords` 並將 status 改為 accepted；
+「拒絕」→ status 改為 rejected。
+
+**採納時必須做的三件事：**
+1. 併入 `state.healthRecords` 後，記得 `state.history = state.healthRecords`；
+2. 在該筆紀錄上標記 `source: "external"` 與 `sourceSystemId`，
+   讓它在健康紀錄列表中能與自填資料區分（列表加一個來源欄位或小徽章）；
+3. 呼叫 `addBlockchainLog()` 留下存證，並 `addNotification()` 通知本人。
+
+**區塊 B｜外部處方與執行回報**
+`serviceRequests` 中屬於本人的項目，卡片顯示處方內容、來源系統、頻率、開立時間。
+「標記完成」按鈕 → 建立 `procedures` 一筆，`basedOn` 填該 ServiceRequest 的 id，
+並把該 ServiceRequest 的 status 改為 `completed`。
+卡片下方顯示已完成的執行紀錄，以及一個「產生回報 Bundle」按鈕
+（`POST /api/interop/export`，結果可下載 .json）。
+
+**區塊 C｜外部健康警示**
+`detectedIssues` 中屬於本人的項目，依 severity 用不同顏色呈現。
+每筆顯示：來源系統、警示內容、建議處置、時間。
+**必須有一行標註：「此警示由外部系統提供，非本平台判定。」**
+
+### 3. 教練端／營養師端 —— 學員卡片新增外部資料區
+
+**不要新增任何導覽項目。** 只在既有的學員總覽／個案資料卡片內，
+新增一個「外部系統資料」小區塊。
+
+**授權鐵律在這裡同樣適用**：外部進來的資料一樣要過
+`isAuthorizationValid(auth)` 與 `authAllows(auth, scope)` 檢查才能顯示。
+**不能因為資料來自外部就繞過授權** —— 那會直接破壞整個平台的核心賣點，
+而且評審一定會問這個問題。
+
+顯示內容：已採納的外部量測（標明來源系統）、該學員的外部處方與完成率。
+無資料時顯示空狀態，不要顯示錯誤。
+
+
+────────────────────────────────────────────────────────────────
+【示範素材】
+────────────────────────────────────────────────────────────────
+
+新增 `assets/interop/` 資料夾，放三份示範 Bundle（純靜態 JSON，前端 fetch 取得）：
+
+```
+assets/interop/sample-motion-assessment.json   運動評估系統 → Observation × 3
+assets/interop/sample-rehab-prescription.json  復健資訊系統 → ServiceRequest × 1
+assets/interop/sample-medication-alert.json    用藥安全系統 → DetectedIssue × 1
+```
+
+**編碼的硬性要求：**
+
+1. 每一個 `coding.code` 都必須是**真實存在**的 LOINC 或 SNOMED CT 代碼，
+   實作時到 loinc.org / browser.ihtsdotools.org 查證後才填。
+2. **查不到對應標準碼時，不要編一個假碼掛在 `http://loinc.org` 底下。**
+   改用本地 CodeSystem：
+   `"system": "http://ai-health-platform.local/CodeSystem/local-observation"`
+   並在該 Bundle 內附上對應的 CodeSystem 資源說明。
+3. 平台既有、已確認可用的代碼（直接沿用，不要換）：
+   身高 8302-2／體重 29463-7／BMI 39156-5／心率 8867-4／靜息心率 40443-4／
+   步數 41950-7／睡眠 93832-4／運動時間 55411-3／消耗熱量 41981-2／
+   體溫 8310-5／血氧 59408-5／血壓 85354-9（收縮 8480-6、舒張 8462-4）
+
+
+────────────────────────────────────────────────────────────────
+【順帶修正的既有缺陷（成本低、但直接影響可信度）】
+────────────────────────────────────────────────────────────────
+
+專案裡的飲水量使用了 `8999-ai-water` 這個代碼，但它被掛在
+`system: "http://loinc.org"` 底下輸出。**這不是 LOINC 代碼，是自訂字串。**
+在 FHIR Validator 下會直接被抓出來，而且是「宣稱符合標準卻自己造碼」
+這種最傷可信度的錯誤類型。
+
+**出現在三個位置，三處都要改：**
+```
+js/evidence-health-ai.js:20     LOINC 對照表的 water 欄位
+js/fhir-explorer.js:17          METRICS 陣列
+js/fhir-explorer.js:212         labels 對照表的 key
+```
+
+**建議直接替換成真實 LOINC 代碼**（以下皆已於 loinc.org 查證存在）：
+
+```
+8999-5    Fluid intake oral Estimated      ← 最貼近目前的用法（使用者手動估填、口服）
+9000-1    Fluid intake oral Measured        ← 若定位為實際量測值
+9108-2    Fluid intake total 24 hour        ← 若定位為當日總攝入量
+```
+
+平台的「飲水 ml」是使用者在新增資料表單手動填寫的當日估計值，
+**建議採用 `8999-5`**（順帶一提，原本的假碼 `8999-ai-water` 顯然是從
+`8999-5` 改出來的，只差一點就是對的）。
+
+若最後決定保留自訂碼，則必須把 `system` 改成本地 CodeSystem URI
+（`http://ai-health-platform.local/CodeSystem/local-observation`），
+不能繼續掛在 loinc.org 底下。
+
+**另外已確認以下兩個代碼是正確用法，不要動：**
+```
+js/device-services.js:158   category "activity"     ← observation-category，正確
+js/shared.js:1731           category "vital-signs"  ← observation-category，正確
+```
+
+這一項單獨拿出來講，就是一個「我們知道什麼叫符合標準」的證明，
+修正成本只有三行。
+
+
+────────────────────────────────────────────────────────────────
+【分階段實作（時間不夠時照這個順序砍）】
+────────────────────────────────────────────────────────────────
+
+**P0 — 沒有這些就不成立（最小可展示範圍）**
+□ schema.js + api-client.js 鏡像同時新增 6 個集合
+□ server/interop.js：toConsent()、capabilityStatement()、operationOutcome()、
+  consentAllows()
+□ GET /api/fhir/metadata、GET /api/fhir/Consent、GET /api/fhir/Observation（含同意閘）
+□ POST /api/interop/import
+□ 管理員端「跨系統互通」頁的卡片 2、3、4（含 403 示範按鈕）
+□ 三份示範 Bundle
+□ 假 LOINC 代碼修正
+
+**P1 — 讓故事完整**
+□ ServiceRequest → Procedure 閉環（使用者端區塊 B + /api/interop/export）
+□ 使用者端區塊 A 採納流程
+□ interopLogs → AuditEvent 轉換與 /api/fhir/AuditEvent
+□ 教練端／營養師端卡片內的外部資料區（含授權過濾）
+
+**P2 — 加分項**
+□ Provenance 產生與在 FHIR Explorer 中呈現
+□ DetectedIssue 警示區塊
+□ 管理員端卡片 1 互通拓樸圖
+□ fhir-explorer.html 的 RESOURCE_TYPES 加入新資源型別，讓新資源能被瀏覽
+
+
+────────────────────────────────────────────────────────────────
+【明確不要做的事】
+────────────────────────────────────────────────────────────────
+
+❌ 不要在任何檔案中指名其他參賽隊伍或其作品名稱（見前述表達原則）
+❌ 不要真的去連線任何外部團隊的伺服器 —— 互通以「標準格式 + 示範資料」展示，
+   這在技術上完全站得住腳，不需要真實對接
+❌ 不要讓外部資料繞過既有授權機制直接顯示給教練／營養師
+❌ 不要刪除或改寫既有的 authorizations / blockchainLogs / auditLogs 結構，
+   Consent / Provenance / AuditEvent 是**額外產生的表達層**，不是取代
+❌ 不要重寫 `generateFHIRBundle()` —— 它在 shared.js 已經被裝飾三次
+   （第 2393 行原始定義、3456 行 wearable 版、3853 行 validator 版，
+   只有最後一次生效）。要擴充請在最後一層之後再包一層，不要動前面三層
+❌ 不要把互通邏輯寫進 `server/server.js`，它只做路由與靜態托管
+❌ 不要在 `js/` 底下出現任何 API 金鑰
+❌ 不要為了這個功能新增第二個資料同步機制 —— 所有寫入一律走 `saveState()`
+❌ 不要新增超過 1 個管理員端導覽項目、1 個使用者端導覽項目；
+   教練端與營養師端新增 0 個（遵守既有的「一份內容只能有一個入口」原則）
+
+
+────────────────────────────────────────────────────────────────
+【驗收檢查清單】
+────────────────────────────────────────────────────────────────
+
+□ `server/schema.js` 與 `js/api-client.js` 的 COLLECTIONS 清單完全一致
+□ 新集合的資料在兩個不同瀏覽器登入時能互相看到（同步真的生效）
+□ `GET /api/fhir/metadata` 回傳合法 CapabilityStatement，`resourceType` 正確
+□ 帶有效 actor + 有效 Consent 讀 Observation → 200，且**只包含被同意的欄位**
+□ 帶無效 actor 或無 Consent 讀 Observation → 403，且回傳的是
+  `OperationOutcome` 而非 `{ error }`
+□ 上述兩種情況都在 `interopLogs` 留下紀錄（成功與失敗都要留）
+□ 匯入含錯誤的 Bundle 時，錯誤項目被標為 Error 且**不會寫進 healthRecords**
+□ 使用者採納外部資料後，`state.history` 與 `state.healthRecords` 保持一致
+□ 採納的外部資料在健康紀錄列表中能看出來源不是自填
+□ Procedure 的 `basedOn` 正確指向來源 ServiceRequest
+□ 教練端看外部資料時，未被授權的欄位**完全不出現**（不是顯示 "--"）
+□ 所有 innerHTML 寫入都經過 `escapeHTML()`
+□ 專案內不存在掛在 `http://loinc.org` 底下的自訂代碼
+□ 三份示範 Bundle 的每個 code 都經過查證，或明確標示為本地 CodeSystem
+□ 既有四個角色頁面的行為完全沒有改變（跑一次原有的 demo 流程確認）
+□ `npm run lint`：`server/` 與 `js/api-client.js` 維持 lint-clean
+  （`js/shared.js` 既有的 62 個錯誤不算，但不要增加新的）
+□ 任何檔案、UI 文字、註解中都沒有出現其他參賽隊伍名稱
+□ 用非 admin 角色開啟 `app-admin.html` 仍會被導回 `index.html`（登入守衛未被破壞）
+
+
+────────────────────────────────────────────────────────────────
+【簡報最後一頁的建議寫法】
+────────────────────────────────────────────────────────────────
+
+這個功能的目的是支撐簡報最後這一頁，實作時請對照確認每一句都有對應的
+可執行 demo：
+
+    標題：這場競賽有 N 個作品，但沒有兩個能互相說話。
+
+    我們的平台提供標準 FHIR 端點與 CapabilityStatement：
+
+    · 任何運動評估系統，只要把結果輸出成 FHIR Observation，
+      就能進到我們的平台，成為使用者健康時間軸的一部分。
+
+    · 任何復健或訓練系統開立的 ServiceRequest，
+      我們可以接下、由使用者執行、再以 Procedure 回報執行結果。
+
+    · 任何用藥安全系統的 DetectedIssue，
+      可以直接呈現在使用者的健康摘要中。
+
+    而這一切都必須先通過使用者的同意（Consent），
+    並且每一次跨系統存取都留下稽核紀錄（AuditEvent）。
+
+    FHIR 的價值不在於「我能產生 Bundle」，
+    而在於「我產生的東西，別人接得住」。
+
+**現場 demo 的建議順序（三分鐘內）：**
+1. 打開 `/api/fhir/metadata`，讓評審看到 CapabilityStatement —— 30 秒
+2. 管理員端匯入一份示範 Bundle，顯示驗證通過並落到使用者待採納區 —— 60 秒
+3. 使用者採納，切到教練端，看到那筆外部資料**依授權只顯示部分欄位** —— 60 秒
+4. 按「模擬未授權存取」，展示 403 + OperationOutcome，並在稽核紀錄中找到那一筆 —— 30 秒
+
+第 4 步是整場最重要的 30 秒：**它證明同意閘是真的在運作的程式碼，
+不是簡報上的一句話。**
+
+
+────────────────────────────────────────────────────────────────
+【實作備註區（實作完成後由實作者補寫）】
+────────────────────────────────────────────────────────────────
+
+（實作完成後，請比照 docs/ 其他 Prompt 的慣例，在此記錄：
+  實際新增／修改了哪些檔案、對 shared.js 做了哪些最小必要修改、
+  規格中哪些項目因故調整或未實作、以及調整的理由。）

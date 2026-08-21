@@ -1,0 +1,77 @@
+{
+  "resourceType": "Bundle",
+  "id": "sample-medication-alert",
+  "type": "collection",
+  "timestamp": "2026-08-18T08:15:00Z",
+  "entry": [
+    {
+      "fullUrl": "urn:uuid:c41a8d33-92b7-4e51-a0d2-6f3e8b1c5d09",
+      "resource": {
+        "resourceType": "DetectedIssue",
+        "id": "med-alert-20260818",
+        "status": "final",
+        "code": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+              "code": "DRG",
+              "display": "Drug Interaction Alert"
+            }
+          ],
+          "text": "藥物交互作用警示"
+        },
+        "severity": "moderate",
+        "patient": {
+          "reference": "Patient/ACC-USER-DEMO",
+          "identifier": {
+            "system": "urn:ai-health-platform:account",
+            "value": "ACC-USER-DEMO"
+          },
+          "display": "王小明"
+        },
+        "identifiedDateTime": "2026-08-18",
+        "author": {
+          "display": "Partner System C（外部用藥安全系統）"
+        },
+        "detail": "偵測到目前用藥組合可能影響血壓控制，近期血壓量測值偏高，建議留意運動強度的調整。",
+        "mitigation": [
+          {
+            "action": {
+              "coding": [
+                {
+                  "system": "http://ai-health-platform.local/CodeSystem/local-mitigation",
+                  "code": "monitor-blood-pressure",
+                  "display": "加強血壓監測"
+                }
+              ],
+              "text": "請於每日固定時間量測血壓並持續記錄，兩週後回診評估。"
+            },
+            "date": "2026-08-18"
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:c41a8d33-92b7-4e51-a0d2-6f3e8b1c5d10",
+      "resource": {
+        "resourceType": "CodeSystem",
+        "id": "local-mitigation",
+        "url": "http://ai-health-platform.local/CodeSystem/local-mitigation",
+        "version": "1.0.0",
+        "name": "LocalMitigationAction",
+        "title": "本地處置建議代碼",
+        "status": "active",
+        "content": "complete",
+        "description": "處置建議在標準術語中查無精確對應，以本地 CodeSystem 表達。DetectedIssue.code 本身使用的是 HL7 v3-ActCode 的標準代碼 DRG。",
+        "caseSensitive": true,
+        "concept": [
+          {
+            "code": "monitor-blood-pressure",
+            "display": "加強血壓監測",
+            "definition": "提高血壓量測頻率並持續追蹤趨勢。"
+          }
+        ]
+      }
+    }
+  ]
+}

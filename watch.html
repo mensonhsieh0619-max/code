@@ -3,9 +3,10 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <link rel="icon" href="assets/icon-192.png" />
     <title>手錶模式 | AI Health Platform</title>
     <link rel="stylesheet" href="vendor/bootstrap-icons/bootstrap-icons.css">
-    <link rel="stylesheet" href="watch-mode.css">
+    <link rel="stylesheet" href="css/watch-mode.css">
 </head>
 <body>
     <main class="watch-shell" aria-live="polite">
@@ -37,10 +38,11 @@
         </nav>
         <p id="watch-message" role="status"></p>
     </main>
-    <script src="shared.js?v=20260730-watch"></script>
+    <script src="js/api-client.js?v=20260820"></script>
+    <script src="js/shared.js?v=20260730-watch"></script>
     <script>window.state = state;</script>
-    <script src="device-services.js?v=20260730"></script>
-    <script src="./device-health-service.js"></script>
-    <script src="watch-mode.js?v=20260730"></script>
+    <script src="js/device-services.js?v=20260730"></script>
+    <script src="./js/device-health-service.js"></script>
+    <script src="js/watch-mode.js?v=20260730"></script>
 </body>
 </html>

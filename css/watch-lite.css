@@ -1,0 +1,483 @@
+:root {
+    color-scheme: dark;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: #07111f;
+    color: #f8fafc;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    overflow-x: hidden;
+}
+
+.watch-lite-page {
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: linear-gradient(180deg, #07111f 0%, #10243d 100%);
+    color: #f8fafc;
+    overflow-y: auto;
+}
+
+.watch-lite-shell {
+    width: min(100%, 430px);
+    min-width: 0;
+    margin: 0 auto;
+    padding: max(16px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+}
+
+.watch-lite-header {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 16px;
+    overflow-wrap: anywhere;
+}
+
+.watch-lite-eyebrow {
+    margin: 0 0 4px;
+    color: #5eead4;
+    font-size: clamp(0.75rem, 5vw, 0.9rem);
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.watch-lite-header h1 {
+    margin: 0;
+    font-size: clamp(1.35rem, 10vw, 2rem);
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+}
+
+.watch-lite-time {
+    color: #fef08a;
+    font-size: clamp(1.4rem, 12vw, 2.25rem);
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.watch-lite-metrics {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+}
+
+.watch-lite-card {
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #34506f;
+    border-radius: 18px;
+    background: #132942;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 24%);
+    overflow-wrap: anywhere;
+}
+
+.watch-lite-metric {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.watch-lite-label {
+    color: #cbd5e1;
+    font-size: clamp(0.9rem, 6vw, 1rem);
+    font-weight: 650;
+}
+
+.watch-lite-value {
+    color: #ffffff;
+    font-size: clamp(1.75rem, 14vw, 2.6rem);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.05;
+    overflow-wrap: anywhere;
+}
+
+.watch-lite-value small {
+    color: #99f6e4;
+    font-size: 0.42em;
+    white-space: normal;
+}
+
+.watch-lite-update-status {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.watch-lite-update-status strong {
+    font-size: 1rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.watch-lite-message {
+    min-height: 1.5em;
+    margin: 12px 2px;
+    color: #86efac;
+    font-weight: 750;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.watch-lite-message[data-level="error"] {
+    color: #fecaca;
+}
+
+.watch-lite-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.watch-lite-button {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    border: 2px solid transparent;
+    border-radius: 14px;
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 800;
+    line-height: 1.25;
+    text-align: center;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.watch-lite-button-primary {
+    background: #2dd4bf;
+    color: #042f2e;
+}
+
+.watch-lite-button-primary:disabled {
+    background: #64748b;
+    color: #f8fafc;
+    cursor: wait;
+}
+
+.watch-lite-button-secondary {
+    border-color: #93c5fd;
+    background: #172f4d;
+    color: #ffffff;
+}
+
+.watch-lite-button:focus-visible {
+    outline: 3px solid #fef08a;
+    outline-offset: 2px;
+}
+
+@media (min-width: 500px) {
+    .watch-lite-shell {
+        padding: 28px 20px;
+    }
+}
+
+@media (max-width: 220px) {
+    .watch-lite-shell {
+        padding-right: 8px;
+        padding-left: 8px;
+    }
+
+    .watch-lite-card {
+        padding: 12px 10px;
+        border-radius: 14px;
+    }
+
+    .watch-lite-button {
+        padding-right: 8px;
+        padding-left: 8px;
+        font-size: 0.9rem;
+    }
+}
+
+.watch-lite-page {
+    line-height: 1.6;
+}
+
+.watch-lite-header h1,
+.watch-lite-card :is(.watch-lite-label, .watch-lite-value),
+.watch-lite-update-status strong,
+.watch-lite-message {
+    word-break: keep-all;
+    overflow-wrap: break-word;
+}
+
+.watch-lite-button {
+    font-size: clamp(0.875rem, 3.5vw, 1rem);
+    line-height: 1.3;
+}
+
+@media (max-width: 220px) {
+    .watch-lite-header h1 {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .watch-lite-value {
+        font-size: clamp(1.65rem, 14vw, 2rem);
+    }
+}
+
+/* 頁尾的「同步紀錄」是一個沒有套用任何 class 的連結，會吃到瀏覽器預設的
+   藍／紫色。在這個深色底上對比遠低於 4.5:1（已造訪後的紫色尤其看不清楚），
+   而且點擊區只有文字那一行高，不到 44px 的可觸控高度。兩個問題一起修。 */
+.watch-lite-footer a:not(.watch-lite-button) {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 12px;
+    color: #5eead4;
+    font-weight: 700;
+    text-decoration-color: rgb(94 234 212 / 45%);
+    text-underline-offset: 4px;
+}
+
+.watch-lite-footer a:not(.watch-lite-button):hover {
+    color: #99f6e4;
+    text-decoration-color: currentColor;
+}
+
+.watch-lite-footer a:not(.watch-lite-button):focus-visible {
+    outline: 3px solid #fef08a;
+    outline-offset: 2px;
+    border-radius: 10px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   實體手錶外觀
+   ═══════════════════════════════════════════════════════════════════════
+
+   這一頁原本就是設計給小螢幕看的（上面有 max-width: 220px 的規則），
+   所以錶身外框採「漸進增強」：
+
+     · 小螢幕（手機、真的手錶）→ 三層容器都是 display: contents，
+       等於不存在，維持原本的滿版佈局，不浪費任何一個像素。
+     · 桌機（寬 ≥ 640px 且高 ≥ 720px）→ 才長出錶身、錶帶與錶冠。
+
+   螢幕區塊本身可捲動，所以內容再長也不會被錶框裁掉。            */
+
+/* 預設：外框不存在 */
+.watch-lite-device,
+.watch-lite-case,
+.watch-lite-screen {
+    display: contents;
+}
+
+@media (min-width: 640px) and (min-height: 720px) {
+
+    .watch-lite-page {
+        display: grid;
+        place-items: center;
+        /* 環境光：讓錶身像放在桌上而不是浮在色塊上 */
+        background:
+            radial-gradient(120% 80% at 50% 0%, #16324f 0%, transparent 60%),
+            radial-gradient(90% 60% at 50% 100%, #0d2036 0%, transparent 55%),
+            linear-gradient(180deg, #050c16 0%, #081524 100%);
+        padding: 48px 16px;
+    }
+
+    /* ── 錶身容器（負責放錶帶）────────────────────────────────── */
+
+    .watch-lite-device {
+        display: block;
+        position: relative;
+        /* 錶帶要從錶身上下延伸出去，所以容器留出上下空間 */
+        padding: 132px 0;
+        filter: drop-shadow(0 32px 48px rgb(0 0 0 / 55%));
+    }
+
+    /* 錶帶：上下各一條，梯形收窄，用重複漸層做出織紋 */
+    .watch-lite-device::before,
+    .watch-lite-device::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        width: 208px;
+        height: 150px;
+        transform: translateX(-50%);
+        background:
+            repeating-linear-gradient(180deg, rgb(255 255 255 / 3.5%) 0 3px, transparent 3px 9px),
+            linear-gradient(90deg, #101a26 0%, #22303f 18%, #2b3a4b 50%, #22303f 82%, #101a26 100%);
+        z-index: 0;
+    }
+
+    .watch-lite-device::before {
+        top: 0;
+        border-radius: 40px 40px 18px 18px;
+        clip-path: polygon(9% 0, 91% 0, 100% 100%, 0 100%);
+    }
+
+    .watch-lite-device::after {
+        bottom: 0;
+        border-radius: 18px 18px 40px 40px;
+        clip-path: polygon(0 0, 100% 0, 91% 100%, 9% 100%);
+    }
+
+    /* ── 錶殼（金屬邊框 + 錶冠 + 側鍵）──────────────────────────── */
+
+    .watch-lite-case {
+        display: block;
+        position: relative;
+        z-index: 1;
+        width: 344px;
+        padding: 13px;
+        /* 鈦金屬質感：斜向漸層製造高光與陰影面 */
+        border-radius: 68px;
+        background:
+            linear-gradient(150deg, #7d8899 0%, #454f5c 22%, #232c37 46%, #38424f 62%, #1a222c 86%, #59636f 100%);
+        box-shadow:
+            /* 外緣暗線，讓錶殼從背景中分離 */
+            0 0 0 1px rgb(0 0 0 / 60%),
+            /* 上緣高光、下緣陰影，做出實體厚度 */
+            inset 0 2px 2px rgb(255 255 255 / 22%),
+            inset 0 -2px 3px rgb(0 0 0 / 45%);
+    }
+
+    /* 數位錶冠 */
+    .watch-lite-case::before {
+        content: "";
+        position: absolute;
+        top: 118px;
+        right: -13px;
+        width: 15px;
+        height: 62px;
+        border-radius: 5px;
+        background:
+            repeating-linear-gradient(180deg, #98a3b2 0 2px, #5a6472 2px 4px);
+        box-shadow:
+            inset -2px 0 3px rgb(0 0 0 / 45%),
+            1px 0 4px rgb(0 0 0 / 55%);
+    }
+
+    /* 側邊按鍵 */
+    .watch-lite-case::after {
+        content: "";
+        position: absolute;
+        top: 208px;
+        right: -9px;
+        width: 10px;
+        height: 78px;
+        border-radius: 4px;
+        background: linear-gradient(90deg, #4a5460 0%, #707b8a 45%, #363f4a 100%);
+        box-shadow: inset -1px 0 2px rgb(0 0 0 / 50%), 1px 0 3px rgb(0 0 0 / 45%);
+    }
+
+    /* ── 螢幕 ──────────────────────────────────────────────────── */
+
+    /* 螢幕外殼固定不動，負責裁切圓角與疊上玻璃反光；
+       實際捲動的是裡面的 .watch-lite-shell。
+       （反光層不能放在捲動容器內：用 margin 抵銷高度時，
+         百分比 margin 是以「寬度」計算的，會在螢幕頂端留下一塊空白。） */
+    .watch-lite-screen {
+        display: block;
+        position: relative;
+        height: 420px;
+        overflow: hidden;
+        border-radius: 56px;
+        /* OLED 純黑，和錶殼的金屬色形成對比 */
+        background: #000;
+        /* 玻璃內緣：模擬螢幕嵌在錶殼裡的深度 */
+        box-shadow:
+            inset 0 0 0 1px rgb(255 255 255 / 8%),
+            inset 0 0 22px rgb(0 0 0 / 90%);
+    }
+
+    /* 玻璃反光：疊在最上層但不吃點擊 */
+    .watch-lite-screen::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 56px;
+        background:
+            linear-gradient(133deg, rgb(255 255 255 / 8%) 0%, rgb(255 255 255 / 2%) 26%, transparent 42%);
+        pointer-events: none;
+        z-index: 2;
+    }
+
+    /* 螢幕邊緣的暗角，讓畫面像嵌在玻璃底下 */
+    .watch-lite-screen::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 56px;
+        box-shadow: inset 0 0 34px 6px rgb(0 0 0 / 55%);
+        pointer-events: none;
+        z-index: 2;
+    }
+
+    /* ── 螢幕內的內容 ───────────────────────────────────────────── */
+
+    .watch-lite-screen .watch-lite-shell {
+        width: 100%;
+        max-width: none;
+        height: 100%;
+        margin: 0;
+        /* 上下留白配合圓角，避免文字被切到 */
+        padding: 24px 20px 28px;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        /* 隱藏捲軸但保留捲動能力 */
+        scrollbar-width: none;
+    }
+
+    .watch-lite-screen .watch-lite-shell::-webkit-scrollbar {
+        display: none;
+    }
+
+    /* 錶面上的卡片改成半透明，讓純黑底透出來，更像 OLED 介面 */
+    .watch-lite-screen .watch-lite-card {
+        border-color: rgb(94 234 212 / 18%);
+        background: rgb(19 41 66 / 72%);
+        box-shadow: none;
+    }
+
+    /* 螢幕小，字級跟著收斂，但維持在可讀範圍（不低於 12px） */
+    .watch-lite-screen .watch-lite-header h1 {
+        font-size: 1.4rem;
+    }
+
+    .watch-lite-screen .watch-lite-time {
+        font-size: 1.6rem;
+    }
+
+    .watch-lite-screen .watch-lite-value {
+        font-size: 1.9rem;
+    }
+
+    .watch-lite-screen .watch-lite-label {
+        font-size: 0.9rem;
+    }
+
+    /* 觸控目標維持 44px 以上，不因為縮小而違反可操作性 */
+    .watch-lite-screen .watch-lite-button {
+        min-height: 46px;
+    }
+}
+
+/* 寬螢幕但高度不足（例如筆電橫向視窗）：只縮短螢幕高度，不取消錶身 */
+@media (min-width: 640px) and (min-height: 720px) and (max-height: 860px) {
+    .watch-lite-device {
+        padding: 104px 0;
+    }
+
+    .watch-lite-screen {
+        height: 360px;
+    }
+}

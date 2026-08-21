@@ -1,0 +1,18 @@
+# Render 部署設定（Blueprint）
+# 用法：Render Dashboard → New → Blueprint → 選這個 repo → Apply
+# 部署後到 Environment 頁面補上 OPENAI_API_KEY（sync: false 代表金鑰不進版控，要手動填）
+services:
+  - type: web
+    name: ai-health-platform
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: OPENAI_MODEL
+        value: gpt-4o-mini
+      - key: OPENAI_API_KEY
+        sync: false

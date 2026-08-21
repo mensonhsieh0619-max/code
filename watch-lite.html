@@ -3,10 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <link rel="icon" href="assets/icon-192.png" />
     <title>AI Health Watch</title>
-    <link rel="stylesheet" href="./watch-lite.css">
+    <link rel="stylesheet" href="./css/watch-lite.css">
 </head>
 <body class="watch-lite-page">
+    <!-- 錶身外框：僅在桌機尺寸顯示。小螢幕時這三層都是 display:contents，
+         等同不存在，維持原本的滿版佈局。 -->
+    <div class="watch-lite-device">
+        <div class="watch-lite-case">
+            <div class="watch-lite-screen">
     <main class="watch-lite-shell">
         <header class="watch-lite-header">
             <div>
@@ -52,6 +58,10 @@
             <a class="watch-lite-button watch-lite-button-secondary" href="./app-user.html">返回健康平台</a>
         </footer>
     </main>
-    <script src="./watch-lite.js"></script>
+            </div>
+        </div>
+    </div>
+    <script src="js/api-client.js?v=20260820"></script>
+    <script src="./js/watch-lite.js"></script>
 </body>
 </html>

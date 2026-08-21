@@ -1,0 +1,99 @@
+{
+  "resourceType": "Bundle",
+  "id": "sample-rehab-prescription",
+  "type": "collection",
+  "timestamp": "2026-08-19T14:00:00Z",
+  "entry": [
+    {
+      "fullUrl": "urn:uuid:3b7d1e02-5a44-4c19-8f6e-1d9c2a7b4e21",
+      "resource": {
+        "resourceType": "ServiceRequest",
+        "id": "rehab-plan-20260819",
+        "status": "active",
+        "intent": "order",
+        "priority": "routine",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://ai-health-platform.local/CodeSystem/local-service-category",
+                "code": "rehabilitation",
+                "display": "復健訓練"
+              }
+            ],
+            "text": "復健訓練"
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://ai-health-platform.local/CodeSystem/local-service-category",
+              "code": "lower-limb-strength-protocol",
+              "display": "下肢肌力訓練處方"
+            }
+          ],
+          "text": "下肢肌力訓練處方"
+        },
+        "subject": {
+          "reference": "Patient/ACC-USER-DEMO",
+          "identifier": {
+            "system": "urn:ai-health-platform:account",
+            "value": "ACC-USER-DEMO"
+          },
+          "display": "王小明"
+        },
+        "authoredOn": "2026-08-19",
+        "requester": {
+          "display": "Partner System B（外部復健資訊系統）"
+        },
+        "occurrenceTiming": {
+          "repeat": {
+            "frequency": 3,
+            "period": 1,
+            "periodUnit": "wk",
+            "duration": 30,
+            "durationUnit": "min",
+            "boundsDuration": {
+              "value": 4,
+              "unit": "週",
+              "system": "http://unitsofmeasure.org",
+              "code": "wk"
+            }
+          }
+        },
+        "note": [
+          {
+            "text": "每次含深蹲、橋式與抬腿各 3 組。訓練後如出現關節疼痛請立即停止並回報。"
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:3b7d1e02-5a44-4c19-8f6e-1d9c2a7b4e22",
+      "resource": {
+        "resourceType": "CodeSystem",
+        "id": "local-service-category",
+        "url": "http://ai-health-platform.local/CodeSystem/local-service-category",
+        "version": "1.0.0",
+        "name": "LocalServiceCategory",
+        "title": "本地服務類別代碼",
+        "status": "active",
+        "content": "complete",
+        "description": "復健處方類別與內容在 LOINC 與 SNOMED CT 中查無完全對應的代碼，因此以本地 CodeSystem 表達，不掛在 loinc.org 或 snomed.info 底下假冒標準碼。接收端可依 code 對應到自身術語，或忽略之。",
+        "caseSensitive": true,
+        "concept": [
+          {
+            "code": "rehabilitation",
+            "display": "復健訓練",
+            "definition": "以恢復或維持功能為目的之訓練類別。"
+          },
+          {
+            "code": "lower-limb-strength-protocol",
+            "display": "下肢肌力訓練處方",
+            "definition": "針對下肢主要肌群的漸進式阻力訓練處方。"
+          }
+        ]
+      }
+    }
+  ]
+}
